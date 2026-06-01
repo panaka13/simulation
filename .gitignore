@@ -1,0 +1,13 @@
+# build / output
+build
+bin
+.cache
+
+# cmake
+CMakeUserPresets.json
+CMakePresets.json
+cmakedeps_macros.cmake
+
+# idea
+.vscode
+.code

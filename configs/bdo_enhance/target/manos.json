@@ -1,0 +1,50 @@
+{
+  "name": "manos",
+
+  "cron_fail": {
+    "keep": 0.60,
+    "degrade": 0.40
+  },
+
+  "levels": {
+    "1": {
+      "success_rate": 0.70,
+      "cron_required": 25,
+      "materials": {
+        "concentrated_black_gem": 10
+      }
+    },
+
+    "2": {
+      "success_rate": 0.25,
+      "cron_required": 80,
+      "materials": {
+        "concentrated_black_gem": 11
+      }
+    },
+
+    "3": {
+      "success_rate": 0.20,
+      "cron_required": 275,
+      "materials": {
+        "concentrated_black_gem": 13
+      }
+    },
+
+    "4": {
+      "success_rate": 0.15,
+      "cron_required": 1100,
+      "materials": {
+        "concentrated_black_gem": 16
+      }
+    },
+
+    "5": {
+      "success_rate": 0.05,
+      "cron_required": 2200,
+      "materials": {
+        "concentrated_black_gem": 20
+      }
+    }
+  }
+}

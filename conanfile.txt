@@ -1,0 +1,6 @@
+[requires]
+yaml-cpp/0.9.0
+
+[generators]
+CMakeToolchain
+CMakeDeps
