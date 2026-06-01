@@ -1,6 +1,7 @@
 add_executable(
     bdo_enhance
     main.cpp
+    src/marketplace.cpp
 )
 
 target_include_directories(
@@ -9,10 +10,10 @@ target_include_directories(
         include
 )
 
-find_package(nlohmann_json CONFIG REQUIRED)
+find_package(yaml-cpp CONFIG REQUIRED)
 
 target_link_libraries(
     bdo_enhance
     PRIVATE
-        nlohmann_json::nlohmann_json
+        yaml-cpp::yaml-cpp
 )
