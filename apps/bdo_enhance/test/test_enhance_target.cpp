@@ -1,0 +1,101 @@
+#include <gtest/gtest.h>
+#include <yaml-cpp/node/emit.h>
+#include <yaml-cpp/node/node.h>
+#include <yaml-cpp/node/parse.h>
+#include <yaml-cpp/parser.h>
+
+#include "enhance_target.h"
+
+bool operator==(const EnhanceInfo& x, const EnhanceInfo& y) {
+    return x.success_rate == y.success_rate       ///
+           && x.cron_required == y.cron_required  ///
+           && x.materials == y.materials          ///
+        ;
+}
+
+bool operator==(const EnhanceTargetConfig& x, const EnhanceTargetConfig& y) {
+    return x.name == y.name                                       ///
+           && x.cron_rate == y.cron_rate                          ///
+           && x.fail_result == y.fail_result                      ///
+           && x.level_to_enhance_info == y.level_to_enhance_info  ///
+        ;
+}
+
+TEST(TestEnhanceTargetConfig, YAMLDecode) {
+    struct TestCase {
+        std::string test_name;
+        std::string yaml_str;
+        EnhanceTargetConfig expected;
+    };
+    std::vector<TestCase> test_cases;
+    test_cases.push_back(TestCase{
+        .test_name = "normal case",
+        .yaml_str = R"(
+name: target
+cron_rate: 0.5
+fail_result: 0
+levels:
+    1:
+        success_rate: 0.7
+        cron_required: 25
+        materials:
+            material_a: 1
+            material_b: 2
+    2:
+        success_rate: 0.5
+        cron_required: 50
+        materials:
+            material_a: 2
+            material_b: 5
+)",
+        .expected =
+            {
+                .name = "target",
+                .cron_rate = 0.5,
+                .fail_result = EnhanceFailResult::DESTROYED,
+                .level_to_enhance_info =
+                    {
+                        {
+                            1,
+                            {
+                                .success_rate = 0.7,
+                                .cron_required = 25,
+                                .materials = {{"material_a", 1},
+                                              {"material_b", 2}},
+                            },
+                        },
+                        {
+                            2,
+                            {
+                                .success_rate = 0.5,
+                                .cron_required = 50,
+                                .materials = {{"material_a", 2},
+                                              {"material_b", 5}},
+                            },
+                        },
+                    },
+            },
+    });
+
+    test_cases.push_back(TestCase{
+        .test_name = "fail_result = DOWNGRADE",
+        .yaml_str = R"(
+fail_result: 1
+)",
+        .expected =
+            {
+                .fail_result = EnhanceFailResult::DOWNGRADE,
+            },
+    });
+
+    for (const auto& test : test_cases) {
+        auto node = YAML::Load(test.yaml_str);
+        auto config = node.as<EnhanceTargetConfig>();
+        EXPECT_EQ(config, test.expected)
+            << "Failed test_case: " << test.test_name;
+    }
+}
+
+TEST(TestEnhanceTargetConfig, EnhanceNoCron) {}
+
+TEST(TestEnhanceTargetConfig, EnhanceWithCron) {}

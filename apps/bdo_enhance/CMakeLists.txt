@@ -27,6 +27,7 @@ target_link_libraries(
 add_executable(
     bdo_enhance_test
     test/test_marketplace.cpp
+    test/test_enhance_target.cpp
 )
 target_link_libraries(
     bdo_enhance_test
