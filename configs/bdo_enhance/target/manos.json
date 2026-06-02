@@ -1,10 +1,8 @@
 {
   "name": "manos",
 
-  "cron_fail": {
-    "keep": 0.60,
-    "degrade": 0.40
-  },
+  "cron_rate": 0.6,
+  "fail_result": 0,
 
   "levels": {
     "1": {
