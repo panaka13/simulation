@@ -2,6 +2,7 @@ add_executable(
     bdo_enhance
     main.cpp
     src/marketplace.cpp
+    src/enhance_target.cpp
 )
 
 target_include_directories(

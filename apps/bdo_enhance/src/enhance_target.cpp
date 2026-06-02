@@ -45,7 +45,7 @@ Node convert<EnhanceTargetConfig>::encode(const EnhanceTargetConfig &rhs) {
   for (const auto &[level, enhance_info] : rhs.level_to_enhance_info) {
     node["levels"][level] = enhance_info;
   }
-  node["fail_result"] = rhs.fail_result;
+  node["fail_result"] = int(rhs.fail_result);
   return node;
 }
 
@@ -61,9 +61,11 @@ bool convert<EnhanceTargetConfig>::decode(const Node &node,
       case 1:
         rhs.fail_result = EnhanceFailResult::DOWNGRADE;
         break;
-      default:
+      case 0:
         rhs.fail_result = EnhanceFailResult::DESTROYED;
         break;
+      default:
+        return false;
     }
     const auto &levels = node["levels"];
     if (!levels.IsMap()) {
