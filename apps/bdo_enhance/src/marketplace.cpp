@@ -5,14 +5,14 @@
 #include <yaml-cpp/yaml.h>
 
 namespace YAML {
-Node convert<MarketPlaceConfig>::encode(const MarketPlaceConfig &rhs) {
+Node convert<MarketplaceConfig>::encode(const MarketplaceConfig &rhs) {
   Node node;
   return node;
 }
 
 // Decodes a YAML node into your C++ struct
-bool convert<MarketPlaceConfig>::decode(const Node &node,
-                                        MarketPlaceConfig &rhs) {
+bool convert<MarketplaceConfig>::decode(const Node &node,
+                                        MarketplaceConfig &rhs) {
   try {
     if (!node.IsMap()) {
       return false;
@@ -31,14 +31,14 @@ bool convert<MarketPlaceConfig>::decode(const Node &node,
 }
 }  // namespace YAML
 
-void MarketPlace::init(MarketPlaceConfig t_config) {
+void Marketplace::init(MarketplaceConfig t_config) {
   if (m_init.exchange(true)) {
     return;
   }
   m_item_to_prices = std::move(t_config.item_to_prices);
 }
 
-int64_t MarketPlace::getPrice(const std::string &t_name) const {
+int64_t Marketplace::getPrice(const std::string &t_name) const {
   auto iter = m_item_to_prices.find(t_name);
   if (iter == m_item_to_prices.end()) {
     return -1;
@@ -46,7 +46,7 @@ int64_t MarketPlace::getPrice(const std::string &t_name) const {
   return iter->second;
 }
 
-MarketPlace &MarketPlace::getInstance() {
-  static MarketPlace marketplace;
+Marketplace &Marketplace::getInstance() {
+  static Marketplace marketplace;
   return marketplace;
 }

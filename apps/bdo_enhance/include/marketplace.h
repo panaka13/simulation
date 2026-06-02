@@ -5,28 +5,28 @@
 
 #include <yaml-cpp/yaml.h>
 
-struct MarketPlaceConfig {
+struct MarketplaceConfig {
   std::unordered_map<std::string, int64_t> item_to_prices;
 };
 
 namespace YAML {
 template <>
-struct convert<MarketPlaceConfig> {
-  static Node encode(const MarketPlaceConfig &rhs);
-  static bool decode(const Node &node, MarketPlaceConfig &rhs);
+struct convert<MarketplaceConfig> {
+  static Node encode(const MarketplaceConfig &rhs);
+  static bool decode(const Node &node, MarketplaceConfig &rhs);
 };
 }  // namespace YAML
 
-class MarketPlace {
+class Marketplace {
  public:
-  static MarketPlace &getInstance();
-  void init(MarketPlaceConfig t_config);
+  static Marketplace &getInstance();
+  void init(MarketplaceConfig t_config);
   int64_t getPrice(const std::string &t_name) const;
 
  private:
-  MarketPlace() = default;
-  MarketPlace(const MarketPlace &) = delete;
-  MarketPlace(MarketPlace &&) = delete;
+  Marketplace() = default;
+  Marketplace(const Marketplace &) = delete;
+  Marketplace(Marketplace &&) = delete;
 
   std::atomic_bool m_init{false};
   std::unordered_map<std::string, int64_t> m_item_to_prices;

@@ -7,8 +7,8 @@
 
 int main() {
   auto node = YAML::LoadFile("configs/bdo_enhance/market_price.json");
-  auto config = node.as<MarketPlaceConfig>();
-  auto &marketplace = MarketPlace::getInstance();
+  auto config = node.as<MarketplaceConfig>();
+  auto &marketplace = Marketplace::getInstance();
   marketplace.init(std::move(config));
   std::cout << marketplace.getPrice("cron_stone") << std::endl;
 }
