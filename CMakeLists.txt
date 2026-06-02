@@ -14,4 +14,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
+enable_testing()
+find_package(GTest REQUIRED)
+include(GoogleTest)
+
 add_subdirectory(apps/bdo_enhance)

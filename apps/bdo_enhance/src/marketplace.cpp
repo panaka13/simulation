@@ -13,18 +13,19 @@ Node convert<MarketPlaceConfig>::encode(const MarketPlaceConfig &rhs) {
 // Decodes a YAML node into your C++ struct
 bool convert<MarketPlaceConfig>::decode(const Node &node,
                                         MarketPlaceConfig &rhs) {
-  if (!node.IsMap()) {
-    return false;
-  }
+  try {
+    if (!node.IsMap()) {
+      return false;
+    }
 
-  for (auto iter = node.begin(); iter != node.end(); iter++) {
-    try {
+    for (auto iter = node.begin(); iter != node.end(); iter++) {
       auto key = iter->first.as<std::string>();
       auto value = iter->second.as<int64_t>();
       rhs.item_to_prices[std::move(key)] = value;
-    } catch (...) {
-      // TODO(log): some key failed
     }
+  } catch (...) {
+    // TODO(log): some key failed
+    return false;
   }
   return true;
 }
