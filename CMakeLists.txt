@@ -18,4 +18,5 @@ enable_testing()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
+add_subdirectory(utility)
 add_subdirectory(apps/bdo_enhance)

@@ -1,9 +1,8 @@
 #include "enhance_target.h"
 
-#include <iostream>
-#include <random>
-
 #include <yaml-cpp/node/emit.h>
+
+#include "random.h"
 
 namespace YAML {
 
@@ -113,17 +112,11 @@ EnhanceTarget::EnhanceTarget(EnhanceTargetConfig t_config) {
             break;
         case EnhanceFailResult::DOWNGRADE:
             cron_status = EnhanceStatus::NOCHANGED;
-            cron_status = EnhanceStatus::DOWNGRADED;
+            fail_status = EnhanceStatus::DOWNGRADED;
             break;
     }
 }
 
-bool random(double t_threshold) {
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_real_distribution<> dis(0, 1.0);
-    return dis(gen);
-}
 
 EnhanceStatus EnhanceTarget::enhance(int t_level, int t_failstack,
                                      bool t_use_cron) {
@@ -133,6 +126,9 @@ EnhanceStatus EnhanceTarget::enhance(int t_level, int t_failstack,
     }
     if (random(iter->second.success_rate)) {
         return EnhanceStatus::SUCCESS;
+    }
+    if (!t_use_cron) {
+        return fail_status;
     }
     if (random(this->config.cron_rate)) {
         return cron_status;

@@ -1,6 +1,9 @@
 find_package(yaml-cpp CONFIG REQUIRED)
 
-include_directories(include)
+include_directories(
+    include
+    ${CMAKE_SOURCE_DIR}/utility/include
+)
 
 add_library(
     bdo_enhance
@@ -11,6 +14,8 @@ target_link_libraries(
     bdo_enhance
     PRIVATE
         yaml-cpp::yaml-cpp
+    PUBLIC
+        utility_interface
 )
 
 add_executable(
@@ -22,6 +27,7 @@ target_link_libraries(
     PRIVATE
         bdo_enhance
         yaml-cpp::yaml-cpp
+        utility_impl
 )
 
 add_executable(
@@ -32,6 +38,7 @@ add_executable(
 target_link_libraries(
     bdo_enhance_test
     PRIVATE
+        utility_test
         bdo_enhance
         yaml-cpp::yaml-cpp
         GTest::gtest_main
