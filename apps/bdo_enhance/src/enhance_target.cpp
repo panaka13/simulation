@@ -3,6 +3,7 @@
 #include <yaml-cpp/node/emit.h>
 
 #include "random.h"
+#include "yaml.h"
 
 namespace YAML {
 
@@ -22,24 +23,9 @@ bool convert<EnhanceInfo>::decode(const Node &node, EnhanceInfo &rhs) {
         if (!node.IsMap()) {
             return false;
         }
-        if (node["cron_required"].IsDefined()) {
-            rhs.cron_required = node["cron_required"].as<int>();
-        }
-        if (node["success_rate"].IsDefined()) {
-            rhs.success_rate = node["success_rate"].as<double>();
-        }
-        const auto &materials = node["materials"];
-        if (node["materials"].IsDefined()) {
-            if (!materials.IsMap()) {
-                return false;
-            }
-            for (auto iter = materials.begin(); iter != materials.end();
-                 iter++) {
-                auto key = iter->first.as<std::string>();
-                auto value = iter->second.as<int64_t>();
-                rhs.materials[std::move(key)] = value;
-            }
-        }
+        loadField(node["cron_required"], rhs.cron_required);
+        loadField(node["success_rate"], rhs.success_rate);
+        loadMap(node["materials"], rhs.materials);
         return true;
     } catch (...) {
         // TODO(log): some key failed
@@ -64,12 +50,8 @@ bool convert<EnhanceTargetConfig>::decode(const Node &node,
         if (!node.IsMap()) {
             return false;
         }
-        if (node["name"].IsDefined()) {
-            rhs.name = node["name"].as<std::string>();
-        }
-        if (node["cron_rate"].IsDefined()) {
-            rhs.cron_rate = node["cron_rate"].as<double>();
-        }
+        loadField(node["name"], rhs.name);
+        loadField(node["cron_rate"], rhs.cron_rate);
         if (node["fail_result"].IsDefined()) {
             switch (node["fail_result"].as<int>()) {
                 case 1:
@@ -82,7 +64,7 @@ bool convert<EnhanceTargetConfig>::decode(const Node &node,
                     return false;
             }
         }
-        const auto &levels = node["levels"];
+        const auto & levels = node["levels"];
         if (levels.IsDefined()) {
             if (!levels.IsMap()) {
                 return false;

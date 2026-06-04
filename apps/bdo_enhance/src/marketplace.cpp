@@ -4,6 +4,8 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "yaml.h"
+
 namespace YAML {
 Node convert<MarketplaceConfig>::encode(const MarketplaceConfig &rhs) {
   Node node;
@@ -14,15 +16,7 @@ Node convert<MarketplaceConfig>::encode(const MarketplaceConfig &rhs) {
 bool convert<MarketplaceConfig>::decode(const Node &node,
                                         MarketplaceConfig &rhs) {
   try {
-    if (!node.IsMap()) {
-      return false;
-    }
-
-    for (auto iter = node.begin(); iter != node.end(); iter++) {
-      auto key = iter->first.as<std::string>();
-      auto value = iter->second.as<int64_t>();
-      rhs.item_to_prices[std::move(key)] = value;
-    }
+    loadMap(node, rhs.item_to_prices);
   } catch (...) {
     // TODO(log): some key failed
     return false;

@@ -1,5 +1,3 @@
-find_package(yaml-cpp CONFIG REQUIRED)
-
 include_directories(
     include
     ${CMAKE_SOURCE_DIR}/utility/include
