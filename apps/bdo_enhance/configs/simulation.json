@@ -1,6 +1,6 @@
 {
   "target": "manos",
   "target_level": 4,
-  "trials": 100000,
+  "try_count": 100000,
   "use_cron": true
 }
