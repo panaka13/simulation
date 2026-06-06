@@ -2,5 +2,6 @@
   "target": "manos",
   "target_level": 4,
   "try_count": 100000,
+  "attempt_count": 1000,
   "use_cron": true
 }

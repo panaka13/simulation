@@ -37,13 +37,7 @@ struct convert<EnhanceTargetConfig> {
 
 }  // namespace YAML
 
-enum class EnhanceStatus {
-    ERROR = 0,
-    SUCCESS,
-    DOWNGRADED,
-    DESTROYED,
-    NOCHANGED
-};
+enum class EnhanceStatus { ERROR = 0, SUCCESS, DOWNGRADED, DESTROYED, NOCHANGED };
 
 struct EnhanceResult {
     EnhanceStatus status{EnhanceStatus::ERROR};
@@ -54,10 +48,25 @@ struct EnhanceResult {
 class EnhanceTarget {
    public:
     EnhanceTarget(EnhanceTargetConfig t_config);
-    EnhanceResult enhance(int t_level, int t_failstack, bool t_use_cron);
+    EnhanceResult enhance(int t_level, int t_failstack, bool t_use_cron) const;
 
    private:
     EnhanceTargetConfig config;
     EnhanceStatus cron_status{EnhanceStatus::ERROR};
     EnhanceStatus fail_status{EnhanceStatus::ERROR};
+};
+
+class EnhanceTargetManager {
+   public:
+    static EnhanceTargetManager &getInstance();
+    void init();
+    std::shared_ptr<const EnhanceTarget> find(const std::string &t_target) const;
+
+   private:
+    std::atomic_bool m_inited{false};
+    std::unordered_map<std::string, std::shared_ptr<const EnhanceTarget>> m_targets;
+
+   private:
+    EnhanceTargetManager() = default;
+    EnhanceTarget loadFromFile(const std::string &t_filename);
 };

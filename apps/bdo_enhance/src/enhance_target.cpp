@@ -1,6 +1,6 @@
 #include "enhance_target.h"
 
-#include <yaml-cpp/node/emit.h>
+#include <yaml-cpp/yaml.h>
 
 #include "random.h"
 #include "yaml.h"
@@ -44,8 +44,7 @@ Node convert<EnhanceTargetConfig>::encode(const EnhanceTargetConfig &rhs) {
     return node;
 }
 
-bool convert<EnhanceTargetConfig>::decode(const Node &node,
-                                          EnhanceTargetConfig &rhs) {
+bool convert<EnhanceTargetConfig>::decode(const Node &node, EnhanceTargetConfig &rhs) {
     try {
         if (!node.IsMap()) {
             return false;
@@ -99,8 +98,7 @@ EnhanceTarget::EnhanceTarget(EnhanceTargetConfig t_config) {
     }
 }
 
-EnhanceResult EnhanceTarget::enhance(int t_level, int t_failstack,
-                                     bool t_use_cron) {
+EnhanceResult EnhanceTarget::enhance(int t_level, int t_failstack, bool t_use_cron) const {
     EnhanceResult result;
     auto iter = config.level_to_enhance_info.find(t_level);
     if (iter == config.level_to_enhance_info.end()) {
@@ -125,4 +123,33 @@ EnhanceResult EnhanceTarget::enhance(int t_level, int t_failstack,
         }
     }
     return result;
+}
+
+EnhanceTargetManager &EnhanceTargetManager::getInstance() {
+    static EnhanceTargetManager instance;
+    return instance;
+}
+
+void EnhanceTargetManager::init() {
+    if (m_inited.load()) {
+        return;
+    }
+    {
+        auto manos = loadFromFile("apps/bdo_enhance/configs/target/manos.json");
+        m_targets["manos"] = std::make_shared<EnhanceTarget>(std::move(manos));
+    }
+}
+
+std::shared_ptr<const EnhanceTarget> EnhanceTargetManager::find(const std::string& t_name) const {
+    auto iter = m_targets.find(t_name);
+    if (iter == m_targets.end()) {
+        return nullptr;
+    }
+    return iter->second;
+}
+
+EnhanceTarget EnhanceTargetManager::loadFromFile(const std::string &t_filename) {
+    YAML::Node node = YAML::LoadFile(t_filename);
+    auto config = node.as<EnhanceTargetConfig>();
+    return EnhanceTarget{std::move(config)};
 }

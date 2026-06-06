@@ -9,7 +9,8 @@ TEST(TestSimulationConfig, YAMLDecode) {
   "target": "manos",
   "target_level": 4,
   "try_count": 100000,
-  "use_cron": true
+  "use_cron": true,
+  "attempt_count": 100
 }
 )";
   YAML::Node node = YAML::Load(yaml_str);
@@ -18,5 +19,6 @@ TEST(TestSimulationConfig, YAMLDecode) {
   ASSERT_EQ(config.target_level, 4);
   ASSERT_EQ(config.try_count, 100000);
   ASSERT_EQ(config.use_cron, true);
+  ASSERT_EQ(config.attempt_count, 100);
 }
 

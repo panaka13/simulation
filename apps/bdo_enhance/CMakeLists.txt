@@ -43,6 +43,7 @@ target_link_libraries(
         yaml-cpp::yaml-cpp
         GTest::gtest_main
 )
+target_link_options(bdo_enhance_test PRIVATE --coverage)
 gtest_add_tests(
     TARGET bdo_enhance_test
 )
