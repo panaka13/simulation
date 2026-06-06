@@ -64,7 +64,7 @@ bool convert<EnhanceTargetConfig>::decode(const Node &node,
                     return false;
             }
         }
-        const auto & levels = node["levels"];
+        const auto &levels = node["levels"];
         if (levels.IsDefined()) {
             if (!levels.IsMap()) {
                 return false;
@@ -99,22 +99,30 @@ EnhanceTarget::EnhanceTarget(EnhanceTargetConfig t_config) {
     }
 }
 
-
-EnhanceStatus EnhanceTarget::enhance(int t_level, int t_failstack,
+EnhanceResult EnhanceTarget::enhance(int t_level, int t_failstack,
                                      bool t_use_cron) {
+    EnhanceResult result;
     auto iter = config.level_to_enhance_info.find(t_level);
     if (iter == config.level_to_enhance_info.end()) {
-        return EnhanceStatus::ERROR;
+        result.status = EnhanceStatus::ERROR;
+        return result;
     }
+    if (t_use_cron) {
+        result.cron = iter->second.cron_required;
+    }
+    result.materials = iter->second.materials;
     if (random(iter->second.success_rate)) {
-        return EnhanceStatus::SUCCESS;
+        result.status = EnhanceStatus::SUCCESS;
+        return result;
     }
     if (!t_use_cron) {
-        return fail_status;
-    }
-    if (random(this->config.cron_rate)) {
-        return cron_status;
+        result.status = fail_status;
     } else {
-        return fail_status;
+        if (random(this->config.cron_rate)) {
+            result.status = cron_status;
+        } else {
+            result.status = fail_status;
+        }
     }
+    return result;
 }

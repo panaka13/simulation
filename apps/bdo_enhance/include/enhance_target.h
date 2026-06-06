@@ -10,42 +10,54 @@
 enum class EnhanceFailResult { DESTROYED = 0, DOWNGRADE = 1 };
 
 struct EnhanceInfo {
-  double success_rate{0};
-  int cron_required{0};
-  std::unordered_map<std::string, int> materials;
+    double success_rate{0};
+    int cron_required{0};
+    std::unordered_map<std::string, int> materials;
 };
 
 struct EnhanceTargetConfig {
-  std::string name;
-  double cron_rate{0.6};
-  EnhanceFailResult fail_result{EnhanceFailResult::DESTROYED};
-  std::unordered_map<int, EnhanceInfo> level_to_enhance_info;
+    std::string name;
+    double cron_rate{0.6};
+    EnhanceFailResult fail_result{EnhanceFailResult::DESTROYED};
+    std::unordered_map<int, EnhanceInfo> level_to_enhance_info;
 };
 
 namespace YAML {
 template <>
 struct convert<EnhanceInfo> {
-  static Node encode(const EnhanceInfo &rhs);
-  static bool decode(const Node &node, EnhanceInfo &rhs);
+    static Node encode(const EnhanceInfo &rhs);
+    static bool decode(const Node &node, EnhanceInfo &rhs);
 };
 
 template <>
 struct convert<EnhanceTargetConfig> {
-  static Node encode(const EnhanceTargetConfig &rhs);
-  static bool decode(const Node &node, EnhanceTargetConfig &rhs);
+    static Node encode(const EnhanceTargetConfig &rhs);
+    static bool decode(const Node &node, EnhanceTargetConfig &rhs);
 };
 
 }  // namespace YAML
 
-enum class EnhanceStatus { ERROR = 0, SUCCESS, DOWNGRADED, DESTROYED, NOCHANGED};
+enum class EnhanceStatus {
+    ERROR = 0,
+    SUCCESS,
+    DOWNGRADED,
+    DESTROYED,
+    NOCHANGED
+};
+
+struct EnhanceResult {
+    EnhanceStatus status{EnhanceStatus::ERROR};
+    int cron{0};
+    std::unordered_map<std::string, int> materials;
+};
 
 class EnhanceTarget {
- public:
-  EnhanceTarget(EnhanceTargetConfig t_config);
-  EnhanceStatus enhance(int t_level, int t_failstack, bool t_use_cron);
+   public:
+    EnhanceTarget(EnhanceTargetConfig t_config);
+    EnhanceResult enhance(int t_level, int t_failstack, bool t_use_cron);
 
- private:
-  EnhanceTargetConfig config;
-  EnhanceStatus cron_status{EnhanceStatus::ERROR};
-  EnhanceStatus fail_status{EnhanceStatus::ERROR};
+   private:
+    EnhanceTargetConfig config;
+    EnhanceStatus cron_status{EnhanceStatus::ERROR};
+    EnhanceStatus fail_status{EnhanceStatus::ERROR};
 };

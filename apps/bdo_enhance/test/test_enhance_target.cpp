@@ -1,3 +1,5 @@
+#include <string>
+#include <unordered_map>
 #include <gtest/gtest.h>
 #include <yaml-cpp/node/emit.h>
 #include <yaml-cpp/node/node.h>
@@ -60,8 +62,7 @@ levels:
                             {
                                 .success_rate = 0.7,
                                 .cron_required = 25,
-                                .materials = {{"material_a", 1},
-                                              {"material_b", 2}},
+                                .materials = {{"material_a", 1}, {"material_b", 2}},
                             },
                         },
                         {
@@ -69,8 +70,7 @@ levels:
                             {
                                 .success_rate = 0.5,
                                 .cron_required = 50,
-                                .materials = {{"material_a", 2},
-                                              {"material_b", 5}},
+                                .materials = {{"material_a", 2}, {"material_b", 5}},
                             },
                         },
                     },
@@ -91,15 +91,15 @@ fail_result: 1
     for (const auto& test : test_cases) {
         auto node = YAML::Load(test.yaml_str);
         auto config = node.as<EnhanceTargetConfig>();
-        EXPECT_EQ(config, test.expected)
-            << "Failed test_case: " << test.test_name;
+        EXPECT_EQ(config, test.expected) << "Failed test_case: " << test.test_name;
     }
 }
-
 
 TEST(TestEnhanceTargetConfig, EnhanceTest) {
     constexpr double SUCCESS_THRESHOLD = 0.6;
     constexpr double FAIL_THRESHOLD = 0.4;
+    const std::unordered_map<std::string, int> level1_mat{{"material_a", 1}, {"material_b", 2}};
+    const std::unordered_map<std::string, int> level2_mat{{"material_a", 2}, {"material_b", 5}};
     EnhanceTargetConfig config{
         .name = "target",
         .cron_rate = SUCCESS_THRESHOLD,
@@ -123,8 +123,7 @@ TEST(TestEnhanceTargetConfig, EnhanceTest) {
                     },
                 },
             },
-    }
-    ;
+    };
 
     constexpr int SUCCESS_LEVEL = 1;
     constexpr int FAIL_LEVEL = 2;
@@ -134,26 +133,65 @@ TEST(TestEnhanceTargetConfig, EnhanceTest) {
         auto new_config = config;
         EnhanceTarget target{new_config};
         // Case 1: enhance success
-        EXPECT_EQ(target.enhance(SUCCESS_LEVEL, 0, WITH_CRON), EnhanceStatus::SUCCESS) << "enhance should success";
+        {
+            auto result = target.enhance(SUCCESS_LEVEL, 0, WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::SUCCESS) << "enhance should success";
+            EXPECT_EQ(result.cron, 25);
+            EXPECT_EQ(result.materials, level1_mat);
+        }
         // Case 2: enhance fail, but cron protected
-        EXPECT_EQ(target.enhance(FAIL_LEVEL, 0, WITH_CRON), EnhanceStatus::DOWNGRADED) << "enhance fail destroyed but protected -> DOWNGRADED";
+        {
+            auto result = target.enhance(FAIL_LEVEL, 0, WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::DOWNGRADED) << "enhance fail destroyed but protected -> DOWNGRADED";
+            EXPECT_EQ(result.cron, 50);
+            EXPECT_EQ(result.materials, level2_mat);
+        }
         // Case 3: enhance fail and no cron
-        EXPECT_EQ(target.enhance(FAIL_LEVEL, 0, not WITH_CRON), EnhanceStatus::DESTROYED) << "enhance fail destroyed and not protected -> DESTROYED";
+        {
+            auto result = target.enhance(FAIL_LEVEL, 0, not WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::DESTROYED)
+                << "enhance fail destroyed and not protected -> DESTROYED";
+            EXPECT_EQ(result.cron, 0);
+            EXPECT_EQ(result.materials, level2_mat);
+        }
         // Case 4: enhance invalid level
-        EXPECT_EQ(target.enhance(ERROR_LEVEL, 0, not WITH_CRON), EnhanceStatus::ERROR) << "invalid level";
+        {
+            auto result = target.enhance(ERROR_LEVEL, 0, not WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::ERROR) << "invalid level";
+        }
     }
     {
         auto new_config = config;
         new_config.cron_rate = FAIL_THRESHOLD;
         EnhanceTarget target{new_config};
         // Case 1: enhance success
-        EXPECT_EQ(target.enhance(SUCCESS_LEVEL, 0, WITH_CRON), EnhanceStatus::SUCCESS) << "enhance should success";
+        {
+            auto result = target.enhance(SUCCESS_LEVEL, 0, WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::SUCCESS) << "enhance should success";
+            EXPECT_EQ(result.cron, 25);
+            EXPECT_EQ(result.materials, level1_mat);
+        }
         // Case 2: enhance fail and cron protection failed
-        EXPECT_EQ(target.enhance(FAIL_LEVEL, 0, WITH_CRON), EnhanceStatus::DESTROYED) << "enhance fail destroyed and protection failed -> DESTROYED";
+        {
+            auto result = target.enhance(FAIL_LEVEL, 0, WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::DESTROYED)
+                << "enhance fail destroyed and protection failed -> DESTROYED";
+            EXPECT_EQ(result.cron, 50);
+            EXPECT_EQ(result.materials, level2_mat);
+        }
         // Case 3: enhance fail and no cron
-        EXPECT_EQ(target.enhance(FAIL_LEVEL, 0, not WITH_CRON), EnhanceStatus::DESTROYED) << "enhance fail destroyed and not protected -> DESTROYED";
+        {
+            auto result = target.enhance(FAIL_LEVEL, 0, not WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::DESTROYED)
+                << "enhance fail destroyed and not protected -> DESTROYED";
+            EXPECT_EQ(result.cron, 0);
+            EXPECT_EQ(result.materials, level2_mat);
+        }
         // Case 4: enhance invalid level
-        EXPECT_EQ(target.enhance(ERROR_LEVEL, 0, not WITH_CRON), EnhanceStatus::ERROR) << "invalid level";
+        {
+            auto result = target.enhance(ERROR_LEVEL, 0, not WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::ERROR) << "invalid level";
+        }
     }
     {
         auto new_config = config;
@@ -161,12 +199,32 @@ TEST(TestEnhanceTargetConfig, EnhanceTest) {
         new_config.fail_result = EnhanceFailResult::DOWNGRADE;
         EnhanceTarget target{new_config};
         // Case 1: enhance success
-        EXPECT_EQ(target.enhance(SUCCESS_LEVEL, 0, WITH_CRON), EnhanceStatus::SUCCESS) << "enhance should success";
+        {
+            auto result = target.enhance(SUCCESS_LEVEL, 0, WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::SUCCESS) << "enhance should success";
+            EXPECT_EQ(result.cron, 25);
+            EXPECT_EQ(result.materials, level1_mat);
+        }
         // Case 2: enhance fail, but cron protected
-        EXPECT_EQ(target.enhance(FAIL_LEVEL, 0, WITH_CRON), EnhanceStatus::NOCHANGED) << "enhance fail downgraded but protected -> NOCHANGED";
+        {
+            auto result = target.enhance(FAIL_LEVEL, 0, WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::NOCHANGED)
+                << "enhance fail downgraded but protected -> NOCHANGED";
+            EXPECT_EQ(result.cron, 50);
+            EXPECT_EQ(result.materials, level2_mat);
+        }
         // Case 3: enhance fail and no cron
-        EXPECT_EQ(target.enhance(FAIL_LEVEL, 0, not WITH_CRON), EnhanceStatus::DOWNGRADED) << "enhance fail downgraded and not protected -> DOWNGRADED";
+        {
+            auto result = target.enhance(FAIL_LEVEL, 0, not WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::DOWNGRADED)
+                << "enhance fail downgraded and not protected -> DOWNGRADED";
+            EXPECT_EQ(result.cron, 0);
+            EXPECT_EQ(result.materials,  level2_mat);
+        }
         // Case 4: enhance invalid level
-        EXPECT_EQ(target.enhance(ERROR_LEVEL, 0, not WITH_CRON), EnhanceStatus::ERROR) << "invalid level";
+        {
+            auto result = target.enhance(ERROR_LEVEL, 0, not WITH_CRON);
+            EXPECT_EQ(result.status, EnhanceStatus::ERROR) << "invalid level";
+        }
     }
 }
