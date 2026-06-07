@@ -38,6 +38,7 @@ struct convert<EnhanceTargetConfig> {
 }  // namespace YAML
 
 enum class EnhanceStatus { ERROR = 0, SUCCESS, DOWNGRADED, DESTROYED, NOCHANGED };
+std::string_view to_string(EnhanceStatus t_status);
 
 struct EnhanceResult {
     EnhanceStatus status{EnhanceStatus::ERROR};
@@ -59,7 +60,7 @@ class EnhanceTarget {
 class EnhanceTargetManager {
    public:
     static EnhanceTargetManager &getInstance();
-    void init();
+    bool init();
     std::shared_ptr<const EnhanceTarget> find(const std::string &t_target) const;
 
    private:

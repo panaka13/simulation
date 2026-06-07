@@ -125,19 +125,30 @@ EnhanceResult EnhanceTarget::enhance(int t_level, int t_failstack, bool t_use_cr
     return result;
 }
 
+std::string_view to_string(EnhanceStatus status) {
+    switch (status) {
+        case EnhanceStatus::ERROR: return "ERROR";
+        case EnhanceStatus::DESTROYED: return "DESTROYED";
+        case EnhanceStatus::DOWNGRADED: return "DOWNGRADED";
+        case EnhanceStatus::SUCCESS: return "SUCCESS";
+        case EnhanceStatus::NOCHANGED: return "NOCHANGED";
+    }
+}
+
 EnhanceTargetManager &EnhanceTargetManager::getInstance() {
     static EnhanceTargetManager instance;
     return instance;
 }
 
-void EnhanceTargetManager::init() {
-    if (m_inited.load()) {
-        return;
+bool EnhanceTargetManager::init() {
+    if (m_inited.exchange(true)) {
+        return false;
     }
     {
         auto manos = loadFromFile("apps/bdo_enhance/configs/target/manos.json");
         m_targets["manos"] = std::make_shared<EnhanceTarget>(std::move(manos));
     }
+    return true;
 }
 
 std::shared_ptr<const EnhanceTarget> EnhanceTargetManager::find(const std::string& t_name) const {

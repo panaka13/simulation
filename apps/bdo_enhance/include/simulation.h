@@ -1,5 +1,6 @@
 #pragma once
 
+#include <fstream>
 #include <string>
 #include <unordered_map>
 
@@ -45,6 +46,7 @@ struct SimulationResult {
     std::vector<RunResult> run_results;
 
     int64_t cost() const;
+    RunResult average() const;
 };
 
 class Simulation {

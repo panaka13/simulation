@@ -228,3 +228,12 @@ TEST(TestEnhanceTargetConfig, EnhanceTest) {
         }
     }
 }
+
+TEST(TestEnhanceTargetManager, LiveConfig) {
+    auto &manager = EnhanceTargetManager::getInstance();
+    EXPECT_TRUE(manager.init());
+    EXPECT_FALSE(manager.init());
+
+    EXPECT_NE(manager.find("manos"), nullptr);
+    EXPECT_EQ(manager.find("unavailable_target"), nullptr);
+}

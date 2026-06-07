@@ -1,6 +1,7 @@
 [requires]
 yaml-cpp/0.9.0
 gtest/1.17.0
+glog/0.7.1
 
 [generators]
 CMakeToolchain

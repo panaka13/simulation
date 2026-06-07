@@ -17,6 +17,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
 
 find_package(yaml-cpp CONFIG REQUIRED)
+find_package(glog CONFIG REQUIRED)
 
 enable_testing()
 find_package(GTest REQUIRED)
