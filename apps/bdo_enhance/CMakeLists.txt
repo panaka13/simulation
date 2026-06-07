@@ -13,6 +13,7 @@ target_link_libraries(
     bdo_enhance
     PRIVATE
         yaml-cpp::yaml-cpp
+        coverage_flags
     PUBLIC
         utility_interface
 )
@@ -27,6 +28,7 @@ target_link_libraries(
         bdo_enhance
         yaml-cpp::yaml-cpp
         utility_impl
+        coverage_flags
 )
 
 add_executable(
@@ -42,8 +44,8 @@ target_link_libraries(
         bdo_enhance
         yaml-cpp::yaml-cpp
         GTest::gtest_main
+        coverage_flags
 )
-target_link_options(bdo_enhance_test PRIVATE --coverage)
 gtest_add_tests(
     TARGET bdo_enhance_test
 )
