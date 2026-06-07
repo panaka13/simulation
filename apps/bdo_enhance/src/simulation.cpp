@@ -72,6 +72,22 @@ int64_t RunResult::cost() const {
     return total_cost;
 }
 
+std::ostream &operator<<(std::ostream &t_os, const RunResult &t_result) {
+    std::stringstream sync;
+    sync << "attempt: " << std::endl;
+    for (const auto &[level, attempt] : t_result.level_attempts) {
+        sync << "level: " << level << ", attempt count: (succ: " << attempt.success_count
+             << ", des: " << attempt.destroy_count << ", down: " << attempt.downgrade_count
+             << ", nochange: " << attempt.nochange_count << ")\n";
+    }
+    for (const auto &[item, amount] : t_result.item_amounts) {
+        sync << "item: " << item << ", amount: " << amount << std::endl;
+    }
+    sync << "const: " << t_result.cost();
+    t_os << sync.str();
+    return t_os;
+}
+
 int64_t SimulationResult::cost() const {
     int64_t sum_cost = 0;
     for (const auto &result : run_results) {
@@ -82,17 +98,27 @@ int64_t SimulationResult::cost() const {
 
 RunResult SimulationResult::average() const {
     RunResult avg;
-    for(const auto & result: run_results) {
+    for (const auto &result : run_results) {
         avg.cron += result.cron;
-        for(const auto &[level, attempt]: result.level_attempts) {
+        for (const auto &[level, attempt] : result.level_attempts) {
             avg.level_attempts[level].destroy_count += attempt.destroy_count;
             avg.level_attempts[level].downgrade_count += attempt.downgrade_count;
             avg.level_attempts[level].success_count += attempt.success_count;
             avg.level_attempts[level].nochange_count += attempt.nochange_count;
         }
-        for(const auto & [item, amount]: result.item_amounts) {
+        for (const auto &[item, amount] : result.item_amounts) {
             avg.item_amounts[item] += amount;
         }
+    }
+    avg.cron /= run_results.size();
+    for (auto &[level, attempt] : avg.level_attempts) {
+        attempt.destroy_count /= run_results.size();
+        attempt.downgrade_count /= run_results.size();
+        attempt.success_count /= run_results.size();
+        attempt.nochange_count /= run_results.size();
+    }
+    for (auto &[item, amount] : avg.item_amounts) {
+        amount /= run_results.size();
     }
     return avg;
 }
@@ -153,3 +179,5 @@ RunResult Simulation::runOne() {
 }
 
 int64_t Simulation::cost() const { return m_result.cost(); }
+
+RunResult Simulation::getAverage() const { return m_result.average(); }

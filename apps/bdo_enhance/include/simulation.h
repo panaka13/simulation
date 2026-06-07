@@ -41,6 +41,7 @@ struct RunResult {
     int64_t cost() const;
     void recordAttempt(int t_level, const EnhanceResult &t_result);
 };
+std::ostream &operator<<(std::ostream &t_os, const RunResult &t_result);
 
 struct SimulationResult {
     std::vector<RunResult> run_results;
@@ -54,6 +55,7 @@ class Simulation {
     Simulation(SimulationConfig t_config);
     void run();
     int64_t cost() const;
+    RunResult getAverage() const;
 
    private:
     SimulationConfig m_config;

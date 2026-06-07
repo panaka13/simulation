@@ -21,6 +21,7 @@ int main() {
         auto config = node.as<SimulationConfig>();
         Simulation simulator{config};
         simulator.run();
-        std::cout << simulator.cost() << std::endl;
+        auto result = simulator.getAverage();
+        std::cout << result << std::endl;
     }
 }
