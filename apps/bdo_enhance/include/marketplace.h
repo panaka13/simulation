@@ -22,6 +22,7 @@ class Marketplace {
   static Marketplace &getInstance();
   void init(MarketplaceConfig t_config);
   int64_t getPrice(const std::string &t_name) const;
+  int64_t getCronPrice() const;
 
  private:
   Marketplace() = default;

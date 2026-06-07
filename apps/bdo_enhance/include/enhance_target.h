@@ -12,11 +12,13 @@ enum class EnhanceFailResult { DESTROYED = 0, DOWNGRADE = 1 };
 struct EnhanceInfo {
     double success_rate{0};
     int cron_required{0};
+    int agris_essence{-1};
     std::unordered_map<std::string, int> materials;
 };
 
 struct EnhanceTargetConfig {
     std::string name;
+    std::string base;
     double cron_rate{0.6};
     EnhanceFailResult fail_result{EnhanceFailResult::DESTROYED};
     std::unordered_map<int, EnhanceInfo> level_to_enhance_info;
@@ -49,7 +51,8 @@ struct EnhanceResult {
 class EnhanceTarget {
    public:
     EnhanceTarget(EnhanceTargetConfig t_config);
-    EnhanceResult enhance(int t_level, int t_failstack, bool t_use_cron) const;
+    EnhanceResult enhance(int t_level, int t_failstack, int t_agris, bool t_use_cron) const;
+    const std::string &getBaseName() const;
 
    private:
     EnhanceTargetConfig config;

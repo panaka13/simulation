@@ -69,6 +69,7 @@ int64_t RunResult::cost() const {
             total_cost += price * amount;
         }
     }
+    total_cost += cron * marketplace.getCronPrice();
     return total_cost;
 }
 
@@ -83,7 +84,8 @@ std::ostream &operator<<(std::ostream &t_os, const RunResult &t_result) {
     for (const auto &[item, amount] : t_result.item_amounts) {
         sync << "item: " << item << ", amount: " << amount << std::endl;
     }
-    sync << "const: " << t_result.cost();
+    sync << "cron: " << t_result.cron << std::endl;
+    sync << "cost: " << t_result.cost();
     t_os << sync.str();
     return t_os;
 }
@@ -146,34 +148,45 @@ RunResult Simulation::runOne() {
     result.status = 0;
     int current_level = 0;
     int attempt_cnt = 0;
+    int base_cnt = 1;
+    std::vector<int> agris{m_config.target_level, 0};
     while (current_level != m_config.target_level) {
-        auto enhance_result = m_target->enhance(current_level + 1, 0, m_config.use_cron);
+        auto enhance_result = m_target->enhance(current_level + 1, 0, agris[current_level], m_config.use_cron);
         LOG(INFO) << "Target level: " << current_level + 1 << ", cron: " << m_config.use_cron
                   << ", result: " << to_string(enhance_result.status);
         if (enhance_result.status == EnhanceStatus::ERROR) {
             return result;
         }
-        result.recordAttempt(current_level, enhance_result);
+        result.recordAttempt(current_level + 1, enhance_result);
         attempt_cnt += 1;
         if (attempt_cnt > m_config.attempt_count) {
             break;
         }
         switch (enhance_result.status) {
-            case EnhanceStatus::SUCCESS:
+            case EnhanceStatus::SUCCESS: {
+                agris[current_level] = 0;
                 current_level += 1;
-                break;
-            case EnhanceStatus::DOWNGRADED:
+            } break;
+            case EnhanceStatus::DOWNGRADED: {
+                agris[current_level] += 1;
+
                 if (current_level != 0) {
                     current_level -= 1;
                 }
-                break;
-            case EnhanceStatus::DESTROYED:
+            } break;
+            case EnhanceStatus::DESTROYED: {
+                agris[current_level] += 1;
                 current_level = 0;
-                break;
+                base_cnt += 1;
+            } break;
+            case EnhanceStatus::NOCHANGED: {
+                agris[current_level] += 1;
+            } break;
             default:
                 break;
         }
     }
+    result.item_amounts[m_target->getBaseName()] = base_cnt;
     result.status = 1;
     return result;
 }

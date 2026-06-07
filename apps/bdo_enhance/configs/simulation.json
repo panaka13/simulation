@@ -1,7 +1,7 @@
 {
   "target": "manos",
-  "target_level": 4,
+  "target_level": 5,
   "try_count": 1,
-  "attempt_count": 1000,
+  "attempt_count": 100000000,
   "use_cron": true
 }

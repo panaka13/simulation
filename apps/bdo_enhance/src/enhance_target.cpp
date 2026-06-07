@@ -11,6 +11,7 @@ Node convert<EnhanceInfo>::encode(const EnhanceInfo &rhs) {
     Node node;
     node["success_rate"] = rhs.success_rate;
     node["cron_required"] = rhs.cron_required;
+    node["agris_essence"] = rhs.agris_essence;
     auto materials = node["materials"];
     for (const auto &[material, amount] : rhs.materials) {
         materials[material] = amount;
@@ -25,6 +26,7 @@ bool convert<EnhanceInfo>::decode(const Node &node, EnhanceInfo &rhs) {
         }
         loadField(node["cron_required"], rhs.cron_required);
         loadField(node["success_rate"], rhs.success_rate);
+        loadField(node["agris_essence"], rhs.agris_essence);
         loadMap(node["materials"], rhs.materials);
         return true;
     } catch (...) {
@@ -37,6 +39,7 @@ Node convert<EnhanceTargetConfig>::encode(const EnhanceTargetConfig &rhs) {
     Node node;
     node["name"] = rhs.name;
     node["cron_rate"] = rhs.cron_rate;
+    node["base"] = rhs.base;
     for (const auto &[level, enhance_info] : rhs.level_to_enhance_info) {
         node["levels"][level] = enhance_info;
     }
@@ -51,6 +54,7 @@ bool convert<EnhanceTargetConfig>::decode(const Node &node, EnhanceTargetConfig 
         }
         loadField(node["name"], rhs.name);
         loadField(node["cron_rate"], rhs.cron_rate);
+        loadField(node["base"], rhs.base);
         if (node["fail_result"].IsDefined()) {
             switch (node["fail_result"].as<int>()) {
                 case 1:
@@ -98,17 +102,21 @@ EnhanceTarget::EnhanceTarget(EnhanceTargetConfig t_config) {
     }
 }
 
-EnhanceResult EnhanceTarget::enhance(int t_level, int t_failstack, bool t_use_cron) const {
+EnhanceResult EnhanceTarget::enhance(int t_level, int t_failstack, int t_agris, bool t_use_cron) const {
     EnhanceResult result;
     auto iter = config.level_to_enhance_info.find(t_level);
     if (iter == config.level_to_enhance_info.end()) {
         result.status = EnhanceStatus::ERROR;
         return result;
     }
+    result.materials = iter->second.materials;
+    if (t_agris == iter->second.agris_essence ) {
+        result.status = EnhanceStatus::SUCCESS;
+        return result;
+    }
     if (t_use_cron) {
         result.cron = iter->second.cron_required;
     }
-    result.materials = iter->second.materials;
     if (random(iter->second.success_rate)) {
         result.status = EnhanceStatus::SUCCESS;
         return result;
@@ -123,6 +131,10 @@ EnhanceResult EnhanceTarget::enhance(int t_level, int t_failstack, bool t_use_cr
         }
     }
     return result;
+}
+
+const std::string &EnhanceTarget::getBaseName() const {
+    return config.base;
 }
 
 std::string_view to_string(EnhanceStatus status) {

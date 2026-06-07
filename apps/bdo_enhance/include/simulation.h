@@ -36,7 +36,7 @@ struct RunResult {
     bool status;
     std::unordered_map<std::string, int64_t> item_amounts;
     std::unordered_map<int, AttemptCount> level_attempts;
-    int64_t cron;
+    int64_t cron{0};
 
     int64_t cost() const;
     void recordAttempt(int t_level, const EnhanceResult &t_result);
